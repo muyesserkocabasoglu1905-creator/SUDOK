@@ -1,0 +1,5 @@
+{
+  "name": "Copy of Sudoku",
+  "description": "A classic Sudoku game built with React and Tailwind CSS. Features puzzle generation, validation, and a solver.",
+  "requestFramePermissions": []
+}
