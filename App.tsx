@@ -2,6 +2,7 @@ import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Header } from './components/Header';
 import SudokuBoard from './components/SudokuBoard';
 import Button from './components/Button';
+import NumberPad from './components/NumberPad';
 import { generateSudoku } from './utils/sudokuLogic';
 
 type Grid = (number | null)[][];
@@ -97,6 +98,23 @@ const App = () => {
         }
     }, [showTryAgain]);
     
+    const updateCellValue = useCallback((value: number | null) => {
+        if (!selectedCell || gameState !== 'playing') return;
+
+        const { row, col } = selectedCell;
+        if (initialGrid && initialGrid[row][col] !== null) return;
+
+        const newGrid = grid.map(r => [...r]);
+        newGrid[row][col] = value;
+        setGrid(newGrid);
+
+        if (showTryAgain) {
+            setShowTryAgain(false);
+            setIncorrectCells(Array(9).fill(null).map(() => Array(9).fill(false)));
+        }
+    }, [selectedCell, grid, initialGrid, gameState, showTryAgain]);
+
+
     const handleKeyDown = useCallback((event: KeyboardEvent) => {
         if (!selectedCell || gameState !== 'playing' || isAnimating) return;
 
@@ -111,23 +129,12 @@ const App = () => {
             return;
         }
 
-        const { row, col } = selectedCell;
-        if (initialGrid && initialGrid[row][col] !== null) return;
-        
-        const newGrid = grid.map(r => [...r]);
         if (event.key >= '1' && event.key <= '9') {
-            newGrid[row][col] = parseInt(event.key, 10);
-            setGrid(newGrid);
+            updateCellValue(parseInt(event.key, 10));
         } else if (event.key === 'Backspace' || event.key === 'Delete') {
-            newGrid[row][col] = null;
-            setGrid(newGrid);
+            updateCellValue(null);
         }
-        
-        if (showTryAgain) {
-            setShowTryAgain(false);
-            setIncorrectCells(Array(9).fill(null).map(() => Array(9).fill(false)));
-        }
-    }, [selectedCell, grid, initialGrid, gameState, showTryAgain, isAnimating]);
+    }, [selectedCell, gameState, isAnimating, updateCellValue]);
 
     useEffect(() => {
         window.addEventListener('keydown', handleKeyDown);
@@ -197,7 +204,7 @@ const App = () => {
             case 'start':
                 return (
                     <div className="text-center">
-                        <h1 className="text-6xl font-bold text-sky-400 mb-8 animate-pulse">
+                        <h1 className="text-5xl sm:text-6xl font-bold text-sky-400 mb-8 animate-pulse">
                             vortexXProject
                         </h1>
                         <div className="flex flex-col sm:flex-row gap-6 justify-center">
@@ -293,7 +300,7 @@ const App = () => {
                                     variant="danger"
                                     title="Clear all high scores"
                                 >
-                                    Yüksek Skorları Temizle
+                                    Clear High Scores
                                 </Button>
                             )}
                         </div>
@@ -314,7 +321,7 @@ const App = () => {
                             selectedCell={selectedCell}
                             incorrectCells={incorrectCells}
                         />
-                        <div className="flex flex-wrap justify-center items-center gap-4 mt-8">
+                         <div className="flex flex-wrap justify-center items-center gap-4 mt-6">
                             <Button onClick={() => handleAnimatedClick(handleBack)} variant="secondary">
                                 Back
                             </Button>
@@ -341,6 +348,9 @@ const App = () => {
                                 Solve
                             </Button>
                         </div>
+                        {gameState === 'playing' && (
+                            <NumberPad onNumberClick={updateCellValue} />
+                        )}
                         {gameState === 'solved' && (
                             <div className="mt-8 text-center text-2xl sm:text-3xl font-bold text-green-400 animate-pulse">
                                 Congratulations, {playerName}!<br/> You scored {score} points!

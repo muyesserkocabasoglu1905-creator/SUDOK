@@ -14,7 +14,7 @@ interface SudokuBoardProps {
 
 const SudokuBoard: React.FC<SudokuBoardProps> = ({ grid, initialGrid, onCellClick, selectedCell, incorrectCells }) => {
   return (
-    <div className="bg-slate-800 p-4 rounded-lg shadow-lg w-full max-w-3xl">
+    <div className="bg-slate-800 p-2 sm:p-4 rounded-lg shadow-lg w-full max-w-sm sm:max-w-md">
       <div className="grid grid-cols-9 grid-rows-9 gap-px bg-slate-600 w-full aspect-square">
         {grid.map((row, rowIndex) =>
           row.map((value, colIndex) => {
